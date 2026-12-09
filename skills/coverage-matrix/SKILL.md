@@ -222,7 +222,7 @@ Priority-эвристика для Missing: `P0` — Positive; `P1` — Negative
 
 ## Обязательный чек-лист перед запуском
 
-См. общие правила обнаружения файлов: [`../_shared/file-discovery.md`](../_shared/file-discovery.md).
+См. общие правила обнаружения файлов: [`../qa-shared/file-discovery.md`](../qa-shared/file-discovery.md).
 
 Перед началом убедись (по профилю):
 1. `{profile.layout.routes_src}` (или `{profile.api_spec}`) существует и содержит роуты/спеку.

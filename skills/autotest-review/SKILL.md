@@ -105,7 +105,7 @@ Severity: Warning (может быть полезно, но не по специ
 | TC-ID в имени теста / describe (см. п.4) | Critical | уже покрыто в п.4 |
 
 Конкретные grep-маркеры для каждой проверки — в разделе «Code-quality маркеры» runner-адаптера
-`../_shared/runner-adapters/{profile.runner_adapter}.md`.
+`../qa-shared/runner-adapters/{profile.runner_adapter}.md`.
 
 #### Для UI (автотесты в `{profile.layout.ui_autotests_dir}`)
 

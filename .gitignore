@@ -18,6 +18,8 @@
 !skills/**
 !hooks/
 !hooks/**
+!.claude-plugin/
+!.claude-plugin/**
 
 # Runtime state (current task, archived tasks) — local only
 state/

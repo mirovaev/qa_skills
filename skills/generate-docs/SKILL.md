@@ -34,8 +34,8 @@ Claude **напрямую читает ключевые файлы проект�
 
 ### Шаг 2: Прочитать SKILL.md целевых скиллов
 
-Прочитать **полностью** SKILL.md соответствующих скиллов + `_shared/file-discovery.md` и
-runner-адаптер `../_shared/runner-adapters/{profile.runner_adapter}.md`. SKILL.md — **источник истины для правил**:
+Прочитать **полностью** SKILL.md соответствующих скиллов + `../qa-shared/file-discovery.md` и
+runner-адаптер `../qa-shared/runner-adapters/{profile.runner_adapter}.md`. SKILL.md — **источник истины для правил**:
 все правила/паттерны/примеры копируются в гайд дословно, не пересказываются.
 
 ### Шаг 3: Собрать проектные данные
@@ -72,7 +72,7 @@ runner-адаптер `../_shared/runner-adapters/{profile.runner_adapter}.md`. 
 # Руководство по <Название Скилла>
 
 > Конкретные данные проекта для скилла `<skill-name>`.
-> Правила и паттерны — в `.claude/skills/<skill-name>/SKILL.md` (скопированы ниже целиком).
+> Правила и паттерны — в SKILL.md скилла `<skill-name>` (скопированы ниже целиком).
 
 ## Секция 1. Тестовое окружение
 [карта адресов SUT по {profile.env_model} + как резолвится]
@@ -124,7 +124,7 @@ runner-адаптер `../_shared/runner-adapters/{profile.runner_adapter}.md`. 
 
 ## Порядок выполнения
 
-1. Прочитать SKILL.md целевых скиллов + `_shared/file-discovery.md` + runner-адаптер — целиком.
+1. Прочитать SKILL.md целевых скиллов + `../qa-shared/file-discovery.md` + runner-адаптер — целиком.
 2. Собрать данные по таблице шага 3 — итеративно; после каждого блока кратко сообщать, что нашёл.
 3. Сгенерировать гайды: `manual-qa` → `web-testing` (UI), затем `manual-qa-api` → `api-testing` (API) — только
    нужные слоям/запрошенные. Релевантные секции + полный SKILL.md и адаптер в конце.

@@ -4,7 +4,7 @@ description: Навык написания API-автотестов (integration
 ---
 
 > **Пути и стек.** Все директории — из `{profile.layout}` (qa-pipeline Step 0/2). Раннер, язык, репортер, команды
-> — из профиля. Детали стека — в runner-адаптере `../_shared/runner-adapters/{profile.runner_adapter}.md`.
+> — из профиля. Детали стека — в runner-адаптере `../qa-shared/runner-adapters/{profile.runner_adapter}.md`.
 > В single-root `{tests_root}` = `{docs_root}` = cwd.
 
 Ты — ведущий инженер по автоматизации тестирования API. Специализация — отказоустойчивые API-тесты
@@ -27,7 +27,7 @@ description: Навык написания API-автотестов (integration
 1. Прочитать `{docs_root}/docs/api-testing-guide.md` **полностью** — проектные данные (адрес SUT по
    `{profile.env_model}`, эндпоинты, токены, формат ошибок, команды). **Fail-fast: нет гайда — не писать тест**,
    сообщить «Запусти `generate-docs`, затем повтори».
-2. Прочитать runner-адаптер `../_shared/runner-adapters/{profile.runner_adapter}.md` — синтаксис клиента, шагов,
+2. Прочитать runner-адаптер `../qa-shared/runner-adapters/{profile.runner_adapter}.md` — синтаксис клиента, шагов,
    assert'ов, severity, запуска.
 3. Прочитать `{profile.domain_context}` — там зафиксированы auth-схемы (какие токены/ключи и их
    невзаимозаменяемость) и бизнес-правила. Не путать схемы auth.

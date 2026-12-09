@@ -4,7 +4,7 @@ description: Навык написания UI-автотестов для ЛЮБ
 ---
 
 > **Пути и стек.** Все директории — из `{profile.layout}` (qa-pipeline Step 0/2). Конкретный раннер, язык,
-> репортер и команды — из профиля. Детали стека — в runner-адаптере `../_shared/runner-adapters/{profile.runner_adapter}.md`.
+> репортер и команды — из профиля. Детали стека — в runner-адаптере `../qa-shared/runner-adapters/{profile.runner_adapter}.md`.
 > В single-root `{tests_root}` = `{docs_root}` = cwd.
 
 Ты — ведущий инженер по автоматизации тестирования. Специализация — отказоустойчивые UI-тесты, которые легко
@@ -25,7 +25,7 @@ description: Навык написания UI-автотестов для ЛЮБ
 
 1. Прочитать `{docs_root}/docs/web-testing-guide.md` — проектные данные (адреса SUT, селекторы, POM, креды,
    команды). **Fail-fast: если гайда нет — НЕ писать тест.** Сообщить: «Запусти `generate-docs`, затем повтори».
-2. Прочитать runner-адаптер `../_shared/runner-adapters/{profile.runner_adapter}.md` — конкретный синтаксис шагов,
+2. Прочитать runner-адаптер `../qa-shared/runner-adapters/{profile.runner_adapter}.md` — конкретный синтаксис шагов,
    селекторов, скриншотов, severity, запуска для стека проекта.
 3. Если адаптера для `{profile.test_runner}` нет — сообщить пользователю: нужно добавить адаптер для этого
    раннера (или подтвердить, что раннер поддерживается). Не писать тест «похожим» синтаксисом вслепую.
@@ -105,7 +105,7 @@ SKIP — не выполнен precondition.
 
 Проектные данные (адреса SUT, селекторы, POM, команды) — в `{docs_root}/docs/web-testing-guide.md`. Без гайда нет
 реальных данных — тест получится «по мотивам» и упадёт. См. также общие правила обнаружения файлов:
-[`../_shared/file-discovery.md`](../_shared/file-discovery.md).
+[`../qa-shared/file-discovery.md`](../qa-shared/file-discovery.md).
 
 ## Pipeline Discipline
 

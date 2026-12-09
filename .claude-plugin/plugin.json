@@ -1,0 +1,7 @@
+{
+  "name": "qa-pipeline",
+  "version": "0.1.0",
+  "description": "Universal QA skills for any web/HTTP-API project: the qa-pipeline orchestrator analyzes the diff, builds a coverage matrix, writes and reviews test cases and autotests on the project's own stack, and runs them.",
+  "author": { "name": "a.mirovaev" },
+  "keywords": ["qa", "testing", "test-cases", "autotests", "e2e", "api-testing", "playwright", "pytest"]
+}

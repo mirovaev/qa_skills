@@ -195,7 +195,7 @@ Pipeline НЕ дублирует команды из SKILL.md writer-скилл�
 
 | Скилл | Где искать команды установки |
 |-------|------------------------------|
-| `web-testing` | секция "Зависимости" в `.claude/skills/web-testing/SKILL.md` + runner-адаптер |
-| `api-testing` | секция "Зависимости" в `.claude/skills/api-testing/SKILL.md` + runner-адаптер |
+| `web-testing` | секция "Зависимости" в `../web-testing/SKILL.md` + runner-адаптер |
+| `api-testing` | секция "Зависимости" в `../api-testing/SKILL.md` + runner-адаптер |
 
 Pipeline проверяет runtime, скилл устанавливает пакеты.

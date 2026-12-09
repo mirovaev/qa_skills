@@ -67,10 +67,10 @@ description: Определяет тип проекта (Web / API) и форм�
 | JUnit (`@Test`, surefire) | junit | surefire/allure |
 | `k6`, `*.k6.js` | k6 | встроенный |
 
-**Runner-адаптер `runner_adapter`** — имя файла в `_shared/runner-adapters/`, из которого writer/review-скиллы
+**Runner-адаптер `runner_adapter`** — имя файла в `../qa-shared/runner-adapters/`, из которого writer/review-скиллы
 берут синтаксис стека. Сопоставляется с `test_runner`:
 
-| `test_runner` | `runner_adapter` (файл `_shared/runner-adapters/<значение>.md`) |
+| `test_runner` | `runner_adapter` (файл `../qa-shared/runner-adapters/<значение>.md`) |
 |---|---|
 | playwright | `playwright-ts` |
 | pytest | `pytest` |
@@ -82,7 +82,7 @@ description: Определяет тип проекта (Web / API) и форм�
 | go-test | `go-test` *(добавить при необходимости)* |
 
 Если для `test_runner` нет файла-адаптера — НЕ подставлять «похожий». Сообщить пользователю: нужно добавить
-адаптер для этого раннера (шаблон — любой существующий адаптер в `_shared/runner-adapters/`). Доступные сейчас
+адаптер для этого раннера (шаблон — любой существующий адаптер в `../qa-shared/runner-adapters/`). Доступные сейчас
 адаптеры: `playwright-ts`, `pytest`, `bun-test`, `django-playwright`.
 
 > **Раннер ≠ менеджер пакетов.** Эти поля определяются независимо: проект может ставить зависимости одним
