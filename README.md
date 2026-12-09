@@ -38,7 +38,29 @@ In the target repository, ask the agent, for example:
 
 > Cover the diff since `<sha>` with test cases and autotests.
 
-`qa-pipeline` agrees each step with you before moving on.
+## Modes
+
+| Mode | How to start | For whom | What it asks |
+|---|---|---|---|
+| **Auto** (default) | `/qa-pipeline` or `/qa-pipeline auto`, or just "write tests" | CI, unattended runs, anyone who wants it to just run | Nothing except blocking points (failed run, destructive environment actions, commit). Interaction points are resolved from a defaults table and recorded in the run summary. |
+| **Expert** | `/qa-pipeline expert` | Testers / QA engineers | Asks at every step: change range, project profile, coverage mode, approval of each test case (or per object / per layer), autotest volume, each run, every layer. |
+
+The steps and quality rules are the same in both modes (one artifact at a time, independent review,
+full run, report). The modes differ only in what the person is asked.
+
+Mode words combine with the other arguments in any order, for example:
+
+```
+/qa-pipeline expert from=a1b2c3d
+/qa-pipeline cover-all
+```
+
+**"Is this intended?" questions.** When a project has no written business rules, tests describe how
+the program behaves *now*. Suspicious behaviour (an empty name is accepted, a server error on bad
+input, …) is collected into one list at the end. Answering is optional; answers are saved to
+`product-rules.md` next to the coverage matrix, the tests are corrected for "this is a bug", and the
+next run does not ask again. If the project does have requirements (README, specs, OpenAPI
+descriptions), expected results are taken from them first, and mismatches with the code are reported.
 
 ## Skills
 
