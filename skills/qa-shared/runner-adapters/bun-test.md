@@ -60,6 +60,30 @@ bun сам браузер не водит — UI-тесты на bun испол�
 тегом; если allure-плагин подключён — его label API. Категория — из coverage-matrix (Positive→highest, Boundary→
 normal, Negative→low).
 
+## Отчёт (Allure / HTML)
+
+У `bun test` нет встроенного HTML-отчёта; сначала проверить, есть ли актуальный allure-репортер для bun. Если
+нет — универсальный путь: **JUnit XML → Allure** (Allure CLI читает JUnit XML из каталога результатов):
+```bash
+cd {tests_root} && bun test <тесты слоя> --reporter=junit --reporter-outfile=allure-results/<слой>-junit.xml
+```
+Каждый слой — свой XML-файл в общем `allure-results/`; затем `allure generate` строит единый отчёт.
+Шаги внутри теста в таком отчёте не видны — это **допустимое исключение** из требования «шаги в отчёте»
+writer-скиллов для этого раннера: вместо шагов — понятные имена `describe`/`test` (с TC ID) и сообщения
+assert'ов, по которым видно, какая проверка упала.
+Если UI-слой идёт через Playwright — для него репортер из адаптера `playwright-ts` с тем же `allure-results/`.
+
+**HTML-отчёта раннера нет.** В вопросе Step 9 qa-pipeline для этого раннера предлагать только Allure (через
+JUnit XML). Если пользователь отказался — `report: none-by-user`, без подмены отчёта сводкой.
+
+**Allure CLI** (генерация и просмотр отчёта) — один из вариантов, по согласию пользователя:
+- `allure` из npm (Allure 3, без Java): `npx allure generate allure-results -o allure-report` / `npx allure open allure-report`;
+- системный Allure 2 (нужна Java; brew/scoop/архив): `allure generate allure-results -o allure-report --clean` / `allure open allure-report`.
+Если синтаксис CLI отличается в установленной версии — свериться с `allure --help`, не выдумывать флаги.
+Отчёт смотреть через `allure open` (HTTP-сервер): `index.html`, открытый как файл, может показать пустую страницу.
+Перед финальным прогоном (Step 11) каталоги `allure-results/` и `allure-report/` очищаются — поэтому флаг
+`--clean` не обязателен.
+
 ## Запуск одного теста
 
 ```bash

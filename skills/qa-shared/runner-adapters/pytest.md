@@ -60,6 +60,26 @@ ORM-модели. Специфика:
 `@allure.severity(allure.severity_level.BLOCKER | CRITICAL | NORMAL | MINOR | TRIVIAL)` по категории из
 coverage-matrix. Если `{profile.severity_model}` не allure — маркер pytest (`@pytest.mark.p0` и т.п.).
 
+## Отчёт (Allure / HTML)
+
+**Allure:** пакет `allure-pytest` (в dev/test-зависимости проекта); запуск каждого слоя с общим каталогом:
+```bash
+cd {tests_root} && pytest <тесты слоя> --alluredir=allure-results
+```
+Шаги/вложения/severity — `allure.step`, `allure.attach`, `@allure.severity` (см. выше).
+
+**HTML раннера (если Allure отклонён):** плагин `pytest-html`:
+`pytest <тесты слоя> --html=reports/<слой>.html --self-contained-html` — файл открывается напрямую, без сервера.
+Самодостаточный файл: пользователю — markdown-ссылка на него. В `.gitignore` — `reports/`.
+
+**Allure CLI** (генерация и просмотр отчёта) — один из вариантов, по согласию пользователя:
+- `allure` из npm (Allure 3, без Java): `npx allure generate allure-results -o allure-report` / `npx allure open allure-report`;
+- системный Allure 2 (нужна Java; brew/scoop/архив): `allure generate allure-results -o allure-report --clean` / `allure open allure-report`.
+Если синтаксис CLI отличается в установленной версии — свериться с `allure --help`, не выдумывать флаги.
+Отчёт смотреть через `allure open` (HTTP-сервер): `index.html`, открытый как файл, может показать пустую страницу.
+Перед финальным прогоном (Step 11) каталоги `allure-results/` и `allure-report/` очищаются — поэтому флаг
+`--clean` не обязателен.
+
 ## Запуск одного теста
 
 ```bash

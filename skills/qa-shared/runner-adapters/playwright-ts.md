@@ -53,6 +53,33 @@ test('TC-UI-1: open login page', async ({ page }) => {
 coverage-matrix (Positive→blocker/critical, Boundary→normal, Negative→minor/trivial). Если
 `{profile.severity_model}` не allure — помечать тегом/приоритетом вместо метки.
 
+## Отчёт (Allure / HTML)
+
+**Allure:** devDependency `allure-playwright`; в конфиге раннера добавить репортер, результаты — в общий каталог:
+```ts
+reporter: [['list'], ['allure-playwright', { resultsDir: 'allure-results' }]],
+```
+Шаги/вложения/severity — как в разделах выше (`allure.step`, `allure.attachment`, `allure.severity`).
+
+**HTML раннера (если Allure отклонён):**
+```ts
+reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
+```
+Просмотр: `npx playwright show-report playwright-report`. В `.gitignore` — `playwright-report/`, `test-results/`.
+Если Playwright запускается несколькими командами (по группам/слоям) — каждая перезаписывает `playwright-report/`:
+задать каталог на команду, напр. `playwright-report/<группа>`, переменной окружения HTML-репортера
+(`PLAYWRIGHT_HTML_OUTPUT_DIR` в новых версиях, `PLAYWRIGHT_HTML_REPORT` в старых — проверить по `--help`/документации
+установленной версии), и выдать пользователю `show-report` на каждый каталог. Проще — выбрать Allure, который
+копит результаты всех команд в общем `allure-results/`.
+
+**Allure CLI** (генерация и просмотр отчёта) — один из вариантов, по согласию пользователя:
+- `allure` из npm (Allure 3, без Java): `npx allure generate allure-results -o allure-report` / `npx allure open allure-report`;
+- системный Allure 2 (нужна Java; brew/scoop/архив): `allure generate allure-results -o allure-report --clean` / `allure open allure-report`.
+Если синтаксис CLI отличается в установленной версии — свериться с `allure --help`, не выдумывать флаги.
+Отчёт смотреть через `allure open` (HTTP-сервер): `index.html`, открытый как файл, может показать пустую страницу.
+Перед финальным прогоном (Step 11) каталоги `allure-results/` и `allure-report/` очищаются — поэтому флаг
+`--clean` не обязателен.
+
 ## Запуск одного теста
 
 ```bash
