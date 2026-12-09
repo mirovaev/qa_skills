@@ -1,0 +1,70 @@
+# Runner adapter: Playwright + TypeScript
+
+Конкретика стека **Playwright + TypeScript** для writer-скиллов (`web-testing` UI, `api-testing` API).
+Грузится, когда `{profile.test_runner} = playwright`. Для других раннеров — свой адаптер в этой же папке
+(`pytest.md`, `cypress.md`, `jest-supertest.md`, …). Общая методология — в SKILL.md writer-скилла; здесь —
+только то, что специфично для Playwright.
+
+## Установка зависимостей
+
+```bash
+cd {tests_root} && {profile.install_cmd}        # напр. pnpm install --frozen-lockfile
+cd {tests_root} && pnpm exec playwright install --with-deps <browser>   # только для UI
+```
+
+## UI: шаг теста + скриншот в Allure (если reporter=allure)
+
+Каждый логический шаг — в `test.step(...)`, скриншот **внутри** шага и ПОСЛЕ ожидания загрузки:
+
+```typescript
+import { test, expect } from '@playwright/test';
+import { allure } from 'allure-playwright';
+
+test('TC-UI-1: open login page', async ({ page }) => {
+  await test.step('Открытие страницы авторизации', async () => {
+    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+    await allure.attachment('screenshot', await page.screenshot({ fullPage: true }), 'image/png');
+  });
+});
+```
+
+Ожидание перед скриншотом: `waitUntil: 'networkidle'` в `goto`, `page.waitForLoadState('networkidle')` после
+действий, либо `expect(locator).toBeVisible()` для динамики. Белый экран недопустим.
+
+Параллельно сохранять скриншот в файл (`page.screenshot({ path, fullPage: true })`) в
+`{profile.layout.ui_autotests_dir}/../screenshots/` для быстрой отладки.
+
+## UI: селекторы и Page Object
+
+- Приоритет селекторов: `getByRole()` / `getByLabel()` / `getByTestId()` > `getByText()` > CSS > XPath.
+- **Page Object Model обязателен** — селекторы в `{profile.layout.page_objects_dir}`, не в теле теста.
+- Запрещён `page.waitForTimeout(N)` — только встроенные ожидания Playwright.
+
+## API: клиент, шаги, assert'ы
+
+- Использовать Playwright `request` или проектный API-клиент из `{profile.layout}` (напр. axios-обёртку).
+- Логические действия — в `test.step(...)`. Если клиент — axios (не встроенная `request`-фикстура), тело/статус
+  в Allure-шаг не попадают автоматически — прикреплять явно: `allure.attachment('Response', JSON.stringify(resp.data), 'application/json')`.
+- После каждого запроса — конкретный `expect` (status, поля, структура).
+
+## Severity (если reporter=allure)
+
+Через Allure label API: `allure.severity('blocker'|'critical'|'normal'|'minor'|'trivial')` по категории из
+coverage-matrix (Positive→blocker/critical, Boundary→normal, Negative→minor/trivial). Если
+`{profile.severity_model}` не allure — помечать тегом/приоритетом вместо метки.
+
+## Запуск одного теста
+
+```bash
+cd {tests_root} && pnpm exec playwright test <file> [--project=<project>]
+```
+
+Группы и генерация отчёта — командами из `{profile.run_cmds}`.
+
+## Code-quality маркеры для autotest-review (Playwright)
+
+- `page.waitForTimeout` / `setTimeout`-сон → Critical.
+- Прямые `page.locator(` / `page.getBy` в теле теста (не через POM) → Critical (UI).
+- Прямой `axios.`/`fetch(`/`request.` в теле теста вместо API-клиента → Critical (API).
+- Хардкод URL (`https?://`) вместо резолва адреса по `{profile.env_model}` → Critical.
+- XPath / длинные CSS-цепочки → Warning.
