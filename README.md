@@ -15,14 +15,14 @@ Any agent that supports the Agent Skills standard (Claude Code, Cursor, Codex, C
 Gemini CLI, OpenCode, …) via the [skills CLI](https://skills.sh):
 
 ```bash
-npx skills add <owner>/qa_skills            # into the current project
-npx skills add <owner>/qa_skills -g         # globally, for every project
+npx skills add mirovaev/qa_skills            # into the current project
+npx skills add mirovaev/qa_skills -g         # globally, for every project
 ```
 
 Claude Code plugin marketplace (also installs the hooks below):
 
 ```
-/plugin marketplace add <owner>/qa_skills
+/plugin marketplace add mirovaev/qa_skills
 /plugin install qa-pipeline@qa-skills
 ```
 

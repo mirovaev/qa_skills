@@ -1,6 +1,6 @@
 {
   "name": "qa-skills",
-  "owner": { "name": "a.mirovaev" },
+  "owner": { "name": "mirovaev", "url": "https://github.com/mirovaev" },
   "metadata": {
     "description": "Universal QA skills: test cases and autotests for any web/HTTP-API project",
     "version": "0.1.0"
