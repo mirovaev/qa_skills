@@ -12,9 +12,15 @@ cd {tests_root} && {profile.install_cmd}        # напр. pnpm install --froze
 cd {tests_root} && pnpm exec playwright install --with-deps <browser>   # только для UI
 ```
 
-## UI: шаг теста + скриншот в Allure (если reporter=allure)
+## UI: шаг теста + скриншот в Allure (reporter=allure)
 
-Каждый логический шаг — в `test.step(...)`, скриншот **внутри** шага и ПОСЛЕ ожидания загрузки:
+**ОБЯЗАТЕЛЬНО (MUST), когда репортер — Allure.** Это не опция и не «приятное дополнение»: без
+скриншотов внутри шагов отчёт выходит «бедным» и правка считается невыполненной.
+
+- Каждый логический шаг — в `test.step(...)`.
+- **В КАЖДОМ шаге**, включая **успешные** (не только на падении), — `allure.attachment('screenshot', …)`
+  **внутри** шага и ПОСЛЕ ожидания загрузки. Опора только на `screenshot: 'only-on-failure'` из конфига
+  НЕ засчитывается: при зелёном прогоне отчёт останется без единого скриншота.
 
 ```typescript
 import { test, expect } from '@playwright/test';
@@ -55,11 +61,20 @@ coverage-matrix (Positive→blocker/critical, Boundary→normal, Negative→mino
 
 ## Отчёт (Allure / HTML)
 
-**Allure:** devDependency `allure-playwright`; в конфиге раннера добавить репортер, результаты — в общий каталог:
+**Allure:** devDependency `allure-playwright`; в конфиге раннера добавить репортер, результаты — в общий каталог.
+При Allure в `use` ОБЯЗАТЕЛЬНО `screenshot: 'on'` и `trace: 'on'` — значение `'only-on-failure'`/`'retain-on-failure'`
+при Allure ЗАПРЕЩЕНО (при зелёном прогоне отчёт останется без скриншотов и трейсов):
 ```ts
 reporter: [['list'], ['allure-playwright', { resultsDir: 'allure-results' }]],
+use: {
+  baseURL: BASE_URL,
+  screenshot: 'on',   // при Allure — только 'on', НЕ 'only-on-failure'
+  trace: 'on',        // при Allure — только 'on', НЕ 'retain-on-failure'
+},
 ```
-Шаги/вложения/severity — как в разделах выше (`allure.step`, `allure.attachment`, `allure.severity`).
+Настройки конфига НЕ заменяют `allure.attachment('screenshot', …)` в каждом шаге (см. раздел «UI: шаг теста +
+скриншот в Allure») — нужны оба: явные вложения в шагах дают скриншот на каждом шаге, конфиг — трейс и скриншот
+на уровне теста. Шаги/вложения/severity — как в разделах выше (`allure.step`, `allure.attachment`, `allure.severity`).
 
 **HTML раннера (если Allure отклонён):**
 ```ts
