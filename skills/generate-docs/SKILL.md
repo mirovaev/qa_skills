@@ -1,6 +1,6 @@
 ---
 name: generate-docs
-description: Анализирует ЛЮБОЙ проект вручную через Read/Grep/Bash и генерирует проектную документацию для QA-скиллов manual-qa / web-testing / manual-qa-api / api-testing в виде {docs_root}/docs/<skill-name>-guide.md. Источники данных берутся из профиля проекта — ничего про конкретный стек/домен не захардкожено.
+description: Генерирует проектные гайды для writer-скиллов (manual-qa / web-testing / manual-qa-api / api-testing) в {docs_root}/docs/<skill-name>-guide.md. Шаг qa-pipeline, не пользовательский триггер.
 ---
 
 Ты — инженер-документатор. Твоя задача — проанализировать проект и сгенерировать **проектно-зависимую**

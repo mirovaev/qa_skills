@@ -1,6 +1,6 @@
 ---
 name: coverage-matrix
-description: Универсально анализирует код ЛЮБОГО проекта (API-эндпоинты + UI-страницы) и его тесты, генерирует {docs_root}/docs/coverage-matrix.md с покрытием Positive/Boundary/Negative. Стек, фреймворк и пути не захардкожены — берутся из профиля проекта. Без Python-скриптов — через Read/Grep/Bash.
+description: Строит матрицу покрытия тестами (API-эндпоинты + UI-страницы, категории Positive/Boundary/Negative) в {docs_root}/docs/coverage-matrix.md. Шаг qa-pipeline, не пользовательский триггер.
 ---
 
 Ты — QA Coverage Analyst. Твоя задача — построить матрицу покрытия тестами для **любого** проекта: какие

@@ -1,6 +1,6 @@
 ---
 name: api-testing
-description: Навык написания API-автотестов (integration/e2e) для ЛЮБОГО проекта. Конкретный стек (Playwright request / pytest+httpx / Jest+supertest / RestAssured / …), язык и репортер берутся из профиля проекта и runner-адаптера — не захардкожены.
+description: Навык написания API-автотестов (integration/e2e) по готовому тест-кейсу. Стек и репортер — из профиля проекта. Вызывается оркестратором qa-pipeline; напрямую — только на готовый тест-кейс.
 ---
 
 > **Пути и стек.** Все директории — из `{profile.layout}` (qa-pipeline Step 0/2). Раннер, язык, репортер, команды
