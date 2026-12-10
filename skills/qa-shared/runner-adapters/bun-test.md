@@ -17,8 +17,10 @@ cd {tests_root} && {profile.install_cmd}        # напр. pnpm install  (bun �
 - Один тест-кейс = одна функция `test("TC-...: ...", () => {...})` в отдельном файле (расположение — по
   `{profile.layout.*_autotests_dir}`; типовое имя `*.test.ts`).
 - Импорт из `bun:test`: `import { test, expect, describe, beforeAll, afterAll } from "bun:test"`.
-- Логические шаги — осмысленными блоками с комментарием или вложенными `describe`/`test.step`-эквивалентом.
-  Если `{profile.reporter}` поддерживает шаги (напр. через allure-плагин) — оформлять шагами; иначе — комментарии.
+- Логические шаги. **Если репортер — Allure** (основной путь, см. «Отчёт»): каждый шаг — через `step(...)`
+  из `allure-js-commons` (не комментарий); у теста — `description(...)` и `severity(...)`. Это даёт в отчёте
+  непустое описание, видимые шаги и severity-поле — наравне с UI-слоем (единый подход). Только если Allure
+  недоступен/отклонён — шаги комментариями, важность в имени.
 - Подготовка состояния — через `beforeAll`/фикстуры из `{profile.layout.fixtures_dir}`, не глобальный мутируемый стейт.
 
 ## API (integration HTTP без поднятия сервера)
@@ -56,25 +58,45 @@ bun сам браузер не водит — UI-тесты на bun испол�
 
 ## Severity
 
-`{profile.severity_model}`: если `none` — важность кодировать в имени теста/`describe` (напр. префикс `[P0]`) или
-тегом; если allure-плагин подключён — его label API. Категория — из coverage-matrix (Positive→highest, Boundary→
-normal, Negative→low).
+`{profile.severity_model}`: **при Allure (основной путь) — `severity(...)` из `allure-js-commons`** (поле severity),
+а не только префикс в имени. Префикс `[P0]`/тег — лишь когда Allure недоступен (`none`). Категория — из
+coverage-matrix (Positive→highest, Boundary→normal, Negative→low). Префикс в имени `describe`/`test` можно
+оставлять дополнительно для читабельности, но он не заменяет поле severity.
 
 ## Отчёт (Allure / HTML)
 
-У `bun test` нет встроенного HTML-отчёта; сначала проверить, есть ли актуальный allure-репортер для bun. Если
-нет — универсальный путь: **JUnit XML → Allure** (Allure CLI читает JUnit XML из каталога результатов):
+**Основной путь — Allure-рантайм для bun** (единый подход с UI-слоем: описание + шаги + severity как поля
+в отчёте, не пустые карточки). devDependency: `allure-bun` + `allure-js-commons` (одна мажорная линейка с
+`allure-playwright`, если UI идёт через Playwright). Подключается preload-модулем при запуске; результаты —
+в общий `allure-results/` (путь переопределяется `ALLURE_RESULTS_DIR`):
+```bash
+cd {tests_root} && ALLURE_RESULTS_DIR=allure-results bun test <тесты слоя> --preload allure-bun/setup
+```
+В тесте — функциональный API `allure-js-commons`:
+```ts
+import { description, severity, step, label, attachment, Severity } from "allure-js-commons";
+
+test("TC-API-1: ...", async () => {
+  await description("Назначение теста и что проверяется (непустое).");
+  await severity(Severity.CRITICAL);                 // поле severity, НЕ только префикс в имени
+  const res = await step("Отправить POST <endpoint>", async () => call(...));
+  await step("Проверить статус и тело", async () => { expect(res.status).toBe(201); });
+  // при желании — attachment('Response', JSON.stringify(res.json), 'application/json')
+});
+```
+Проверено: `allure-bun/setup` и `allure-js-commons` резолвятся и работают в bun; `description`/`step`/`severity`
+попадают в `*-result.json` и видны в отчёте. Если UI-слой идёт через Playwright — его репортер из адаптера
+`playwright-ts` пишет в тот же `allure-results/`, отчёт единый.
+
+**Fallback — JUnit XML → Allure** (ТОЛЬКО если `allure-bun` недоступен в среде; об ограничении предупредить):
 ```bash
 cd {tests_root} && bun test <тесты слоя> --reporter=junit --reporter-outfile=allure-results/<слой>-junit.xml
 ```
-Каждый слой — свой XML-файл в общем `allure-results/`; затем `allure generate` строит единый отчёт.
-Шаги внутри теста в таком отчёте не видны — это **допустимое исключение** из требования «шаги в отчёте»
-writer-скиллов для этого раннера: вместо шагов — понятные имена `describe`/`test` (с TC ID) и сообщения
-assert'ов, по которым видно, какая проверка упала.
-Если UI-слой идёт через Playwright — для него репортер из адаптера `playwright-ts` с тем же `allure-results/`.
+Из JUnit в Allure **не попадают** описание, шаги и severity-поле — отчёт выходит «бедным» (пустые описания у
+API-тестов). Это именно то, чего избегает основной путь; выбирать JUnit только вынужденно, с пометкой в итоге.
 
-**HTML-отчёта раннера нет.** В вопросе Step 9 qa-pipeline для этого раннера предлагать только Allure (через
-JUnit XML). Если пользователь отказался — `report: none-by-user`, без подмены отчёта сводкой.
+**HTML-отчёта у раннера нет.** В вопросе Step 9 qa-pipeline для bun предлагать Allure (рантайм, при недоступности —
+JUnit-fallback). Если пользователь отказался от Allure — `report: none-by-user`, без подмены отчёта сводкой.
 
 **Allure CLI** (генерация и просмотр отчёта) — один из вариантов, по согласию пользователя:
 - `allure` из npm (Allure 3, без Java): `npx allure generate allure-results -o allure-report` / `npx allure open allure-report`;
