@@ -19,6 +19,16 @@ npx skills add mirovaev/qa_skills            # into the current project
 npx skills add mirovaev/qa_skills -g         # globally, for every project
 ```
 
+For **Claude Code** specifically, target it directly so the skills land in `.claude/skills/`
+(where Claude Code reads them, with no plugin namespace prefix):
+
+```bash
+npx skills add git@github.com:mirovaev/qa_skills.git --agent claude-code -y
+```
+
+Without `--agent`, the installer runs interactively and, when several agents are selected, copies
+the skills into a shared `.agents/skills/` folder that Claude Code does **not** read.
+
 Claude Code plugin marketplace (also installs the hooks below):
 
 ```
