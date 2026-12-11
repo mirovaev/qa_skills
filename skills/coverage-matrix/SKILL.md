@@ -80,7 +80,7 @@ Claude напрямую читает файлы через `Read`/`Grep`/`Bash` 
 | `rest_nest` | декораторы `@Get('...')`/`@Post('...')` + `@Controller('...')`-префикс |
 | `rest_fastapi` | `@(app\|router)\.(get\|post\|put\|patch\|delete)\(\s*["']([^"']+)` + `include_router(prefix=...)` |
 | `rest_flask` | `@(app\|bp)\.route\(\s*["']([^"']+)["'].*methods=\[([^\]]+)\]` + `Blueprint(url_prefix=...)` |
-| `rest_django` | `urls.py`: `path('...')` / `re_path(...)`; DRF routers/viewsets |
+| `rest_django` | `urls.py`: `path('...')` / `re_path(...)`; DRF routers/viewsets. API = вьюхи, отдающие данные (`JsonResponse`, `return Response(...)` DRF), НЕ `render(...)`-страницы (те — UI, см. `django-templates`) |
 | `rest_spring` | `@(Get\|Post\|Put\|Patch\|Delete)Mapping("...")` + класс-level `@RequestMapping` |
 | `rest_go` (gin/chi/echo) | `r\.(GET\|POST\|PUT\|PATCH\|DELETE)\(\s*"([^"]+)"` + группы |
 | **`array-of-routes`** (самодельный роутер: массив объектов с методом и путём/regex, напр. в Next.js catch-all, serverless-хендлерах) | искать литерал массива роутов (`routes`/`handlers`/`endpoints`), в элементах — пары `method: "GET\|POST\|..."` и `path:`/`re:`/`pattern:` со строкой или regex. Путь из regex — снять якоря/экранирование (`/^auth\/login$/` → `auth/login`), добавить базовый префикс монтирования (напр. `/api/`), path-параметры → `:param` |
@@ -99,7 +99,7 @@ Claude напрямую читает файлы через `Read`/`Grep`/`Bash` 
 | `svelte-kit` | файловая маршрутизация: `src/routes/**/+page.svelte` |
 | `next-app-router` | файловая маршрутизация: `app/**/page.tsx` → путь из структуры папок (`[param]`→`:param`, группы `(group)` пропускать, `app/page.tsx`→`/`) |
 | `next-pages-router` | файловая маршрутизация: `pages/**/*.tsx` (кроме `_app`/`_document`/`api/`) |
-| `django-templates` (серверный рендеринг, нет клиентского роутера) | страницы = URL-конфы Django: `urls.py` — `path('...', view)` / `re_path(...)`; view, рендерящая `render(request, 'template.html')` — это UI-страница. Нормализация `<int:pk>`/`<slug>` → `:param` |
+| `django-templates` (серверный рендеринг, нет клиентского роутера) | страницы = URL-конфы Django: `urls.py` — `path('...', view)` / `re_path(...)`; view, рендерящая `render(request, 'template.html')` — это UI-страница. Нормализация `<int:pk>`/`<slug>` → `:param`. Вьюхи, отдающие `JsonResponse`/DRF `Response` — это НЕ UI-страницы, а API (см. набор `rest_django`) |
 | `flask-jinja` / `rails-erb` (серверный рендеринг) | страницы = маршруты, возвращающие HTML-шаблон (аналогично: маршрут + имя шаблона) |
 
 Фильтр: skip wildcard (`*`/`/*`), редиректы (`Navigate`/`Redirect`/`redirectTo`). Нормализация path-параметров →
@@ -113,8 +113,10 @@ Claude напрямую читает файлы через `Read`/`Grep`/`Bash` 
 
 - Если задан `{profile.api_spec}` — распарсить OpenAPI/Swagger: `paths` → метод, путь, path/query-параметры,
   request body schema ref. Это основной путь; переход к Фазе 2 только за недостающими constraints.
-- Иначе — читать `{profile.layout.routes_src}` и применять набор паттернов `{profile.backend_framework}` из
-  библиотеки выше. Извлечь префиксы регистрации роутов, сами роуты, root-level роуты (`group = SYSTEM`).
+- Иначе — читать `{profile.layout.routes_src}` (строка ИЛИ список путей — тогда читать все) и применять набор
+  паттернов `{profile.backend_framework}` из библиотеки выше. Извлечь префиксы регистрации роутов, сами роуты,
+  root-level роуты (`group = SYSTEM`). Для server-rendered проекта с гибридом (задан и `backend_framework`, и
+  `ui_router`) — эта фаза собирает ТОЛЬКО data/JSON-эндпоинты (не `render`-страницы, они в Фазе 3).
 - Для каждого эндпоинта: `method` (uppercase), полный `path`, `group`, `has_body_schema` + имена схем.
 - Дедупликация по stable_key.
 
