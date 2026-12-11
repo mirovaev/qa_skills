@@ -63,7 +63,11 @@ bun сам браузер не водит — UI-тесты на bun испол�
 coverage-matrix (Positive→highest, Boundary→normal, Negative→low). Префикс в имени `describe`/`test` можно
 оставлять дополнительно для читабельности, но он не заменяет поле severity.
 
-## Отчёт (Allure / HTML)
+## Отчёт (Allure)
+
+Allure обязателен и единственный (решение прогона «без Allure» запрещено; `none` — только по явному отказу
+пользователя, см. Step 9 qa-pipeline).
+
 
 **Основной путь — Allure-рантайм для bun** (единый подход с UI-слоем: описание + шаги + severity как поля
 в отчёте, не пустые карточки). devDependency: `allure-bun` + `allure-js-commons` (одна мажорная линейка с
@@ -95,10 +99,9 @@ cd {tests_root} && bun test <тесты слоя> --reporter=junit --reporter-ou
 Из JUnit в Allure **не попадают** описание, шаги и severity-поле — отчёт выходит «бедным» (пустые описания у
 API-тестов). Это именно то, чего избегает основной путь; выбирать JUnit только вынужденно, с пометкой в итоге.
 
-**HTML-отчёта у раннера нет.** В вопросе Step 9 qa-pipeline для bun предлагать Allure (рантайм, при недоступности —
-JUnit-fallback). Если пользователь отказался от Allure — `report: none-by-user`, без подмены отчёта сводкой.
+**HTML-отчёта у раннера нет; Allure — единственный путь** (рантайм, при недоступности — JUnit-fallback выше).
 
-**Allure CLI** (генерация и просмотр отчёта) — один из вариантов, по согласию пользователя:
+**Allure CLI** (генерация и просмотр отчёта) — ставится и запускается прогоном без спроса:
 - `allure` из npm (Allure 3, без Java): `npx allure generate allure-results -o allure-report` / `npx allure open allure-report`;
 - системный Allure 2 (нужна Java; brew/scoop/архив): `allure generate allure-results -o allure-report --clean` / `allure open allure-report`.
 Если синтаксис CLI отличается в установленной версии — свериться с `allure --help`, не выдумывать флаги.

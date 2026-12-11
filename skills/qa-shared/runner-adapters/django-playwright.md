@@ -74,9 +74,11 @@ class LoginTest(StaticLiveServerTestCase):
 маркером; если подключён allure-плагин — его API. Категория — из coverage-matrix (Positive→highest,
 Boundary→normal, Negative→low).
 
-## Отчёт (Allure / HTML)
+## Отчёт (Allure)
 
-Django unittest-раннер не пишет Allure напрямую. Универсальный путь — **JUnit XML → Allure**: пакет
+Allure для этого раннера — обязателен и единственный (решение прогона «без Allure» запрещено; `none` — только
+по явному отказу пользователя, см. Step 9 qa-pipeline). `manage.py test` не пишет Allure напрямую, поэтому
+путь — через **JUnit XML → Allure**: пакет
 `unittest-xml-reporting` и XML-раннер Django, подключённый только на время прогона флагом `--testrunner`.
 Каталог вывода XML-раннер берёт из настройки `TEST_OUTPUT_DIR` — задать её в **тестовом** settings-модуле
 (который проект уже использует для тестов, `{profile.env_model}`) равной `allure-results`; основной/продовый
@@ -90,10 +92,7 @@ XML-файлы всех слоёв — в общем `allure-results/`, зате
 понятные имена тестов (с TC ID) и сообщения assert'ов. Если проект использует pytest-django —
 брать адаптер `pytest` (`allure-pytest`).
 
-**HTML-отчёта раннера нет.** В вопросе Step 9 qa-pipeline для этого раннера предлагать только Allure (через
-JUnit XML). Если пользователь отказался — `report: none-by-user`, без подмены отчёта сводкой.
-
-**Allure CLI** (генерация и просмотр отчёта) — один из вариантов, по согласию пользователя:
+**Allure CLI** (генерация и просмотр отчёта) — ставится и запускается прогоном без спроса:
 - `allure` из npm (Allure 3, без Java): `npx allure generate allure-results -o allure-report` / `npx allure open allure-report`;
 - системный Allure 2 (нужна Java; brew/scoop/архив): `allure generate allure-results -o allure-report --clean` / `allure open allure-report`.
 Если синтаксис CLI отличается в установленной версии — свериться с `allure --help`, не выдумывать флаги.
