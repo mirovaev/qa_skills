@@ -4,10 +4,11 @@
 `LiveServerTestCase`/`StaticLiveServerTestCase`** для writer-скиллов. Грузится, когда
 `{profile.test_runner} = django-playwright`.
 
-Это НЕ pytest: тесты — классы `TestCase`/`LiveServerTestCase` с методами `def test_...`, а не функции с
-pytest-фикстурами; запуск — через `manage.py test`, а не `pytest`. UI-тесты водят Chromium через
-`playwright.sync_api`, сервер поднимает сам Django (LiveServer) внутри теста. Общая методология — в SKILL.md
-writer-скилла; здесь — только специфика этой связки.
+Тесты — классы `TestCase`/`LiveServerTestCase` с методами `def test_...` (unittest-стиль, а не pytest-функции с
+фикстурами). UI-тесты водят Chromium через `playwright.sync_api`, сервер поднимает сам Django (LiveServer)
+внутри теста. **Запуск — через `pytest` (pytest-django подхватывает эти unittest-классы без переписывания)**,
+чтобы отчёт Allure был содержательным (см. «Отчёт»); вариант `manage.py test` остаётся запасным. Общая
+методология — в SKILL.md writer-скилла; здесь — только специфика этой связки.
 
 ## Установка зависимостей
 
@@ -26,8 +27,9 @@ cd {tests_root} && python -m playwright install chromium        # браузер
 - Подготовка данных — через ORM-фабрики/`setUp` (фикстуры из `{profile.layout.fixtures_dir}` или фабричные
   функции рядом с базовым классом), не хардкод в теле теста.
 - Адрес SUT — `self.live_server_url` (Django поднимает его сам); **не** хардкодить URL.
-- Отдельный модуль settings для тестов (SQLite/mock-оплата и т.п.) — задаётся через `DJANGO_SETTINGS_MODULE`,
-  берётся из `{profile.env_model}`/README проекта, не выдумывать.
+- Отдельный модуль settings для тестов (тестовая БД того же движка, что прод — см. «Правило тестовой БД» в
+  `environment.md`; mock внешних сервисов и т.п.) — задаётся через `DJANGO_SETTINGS_MODULE`, берётся из
+  `{profile.env_model}`/README проекта, не выдумывать. Движок БД на SQLite не подменять.
 
 ```python
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
@@ -77,20 +79,26 @@ Boundary→normal, Negative→low).
 ## Отчёт (Allure)
 
 Allure для этого раннера — обязателен и единственный (решение прогона «без Allure» запрещено; `none` — только
-по явному отказу пользователя, см. Step 9 qa-pipeline). `manage.py test` не пишет Allure напрямую, поэтому
-путь — через **JUnit XML → Allure**: пакет
-`unittest-xml-reporting` и XML-раннер Django, подключённый только на время прогона флагом `--testrunner`.
-Каталог вывода XML-раннер берёт из настройки `TEST_OUTPUT_DIR` — задать её в **тестовом** settings-модуле
-(который проект уже использует для тестов, `{profile.env_model}`) равной `allure-results`; основной/продовый
-settings не трогать. Если тестового settings-модуля нет — спросить пользователя, куда добавить настройку.
+по явному отказу пользователя, см. Step 9 qa-pipeline). Отчёт должен быть **содержательным** (шаги, severity,
+вложения), а НЕ голый список статусов.
+
+**Путь — нативный Allure через pytest-django** (НЕ JUnit XML: XML несёт только имя+статус, поэтому шаги/severity/
+вложения в нём невозможны — это и давало пустой отчёт). Тесты при этом **НЕ переписываются**: они остаются
+классами `TestCase`/`StaticLiveServerTestCase` — `pytest-django` запускает unittest-классы без изменений, нужно
+лишь сменить команду запуска с `manage.py test` на `pytest`. Пакеты (test-зависимости): `pytest`,
+`pytest-django`, `allure-pytest`. Настройка — `pytest.ini`/`pyproject.toml` с `DJANGO_SETTINGS_MODULE` =
+тестовый settings-модуль проекта (`{profile.env_model}`; основной/продовый settings не трогать) и
+`python_files = test_*.py` (если тесты называются иначе — указать их маску).
 ```bash
-cd {tests_root} && python manage.py test <тесты слоя> \
-  --testrunner=xmlrunner.extra.djangotestrunner.XMLTestRunner
+cd {tests_root} && DJANGO_SETTINGS_MODULE=<тестовый settings> pytest <тесты слоя> --alluredir=allure-results
 ```
-XML-файлы всех слоёв — в общем `allure-results/`, затем `allure generate`. Шаги внутри теста в таком отчёте не
-видны — **допустимое исключение** из требования «шаги в отчёте» writer-скиллов для этого раннера: вместо шагов —
-понятные имена тестов (с TC ID) и сообщения assert'ов. Если проект использует pytest-django —
-брать адаптер `pytest` (`allure-pytest`).
+Все слои пишут в общий `allure-results/`, затем `allure generate`. В отчёте **видны**: шаги `allure.step`,
+вложения `allure.attach`, severity. Проверено: в unittest-`TestCase` под pytest `with allure.step(...)` и
+`allure.attach(...)` работают; severity ставится `@allure.severity(...)` на классе/методе ИЛИ надёжнее —
+`allure.dynamic.severity(...)` внутри метода; произвольные метки слоя — `allure.dynamic.label("layer", ...)`.
+Если проект уже настроен на запуск только через `manage.py test` и переход на `pytest` нежелателен — применить
+`TEST_RUNNER = 'pytest_django.runner.TestRunner'` и запускать `manage.py test ... -- --alluredir=allure-results`
+(при этом `DJANGO_SETTINGS_MODULE` задаётся окружением/`--settings`, т.к. `--ds`/`--dc` несовместимы).
 
 **Allure CLI** (генерация и просмотр отчёта) — ставится и запускается прогоном без спроса:
 - `allure` из npm (Allure 3, без Java): `npx allure generate allure-results -o allure-report` / `npx allure open allure-report`;
@@ -103,11 +111,11 @@ XML-файлы всех слоёв — в общем `allure-results/`, зате
 ## Запуск одного теста
 
 ```bash
-cd {tests_root} && <env из профиля> python manage.py test <module>.<ClassName>.<test_method> --no-input
+cd {tests_root} && DJANGO_SETTINGS_MODULE=<тестовый settings> pytest <module>::<ClassName>::<test_method> --alluredir=allure-results
 ```
 
-Набор/группы — командами из `{profile.run_cmds}` (напр. `python manage.py test e2e`). Если групп нет — прогонять
-общий набор, слои различать модулем/классом.
+Набор/группы — командами из `{profile.run_cmds}` (напр. `pytest e2e/ --alluredir=allure-results`). Если групп
+нет — прогонять общий набор, слои различать модулем/классом/маркером.
 
 ## Code-quality маркеры для autotest-review (django-playwright)
 
